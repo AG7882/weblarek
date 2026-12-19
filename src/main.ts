@@ -1,85 +1,244 @@
-import "./scss/styles.scss";
+import './scss/styles.scss';
 
-import { IProduct } from "./types/index";
-import { Buyer } from "./components/Models/Buyer";
-import { Cart } from "./components/Models/Cart";
-import { Catalog } from "./components/Models/Catalog";
-import { apiProducts } from "./utils/data";
-import { ApiService } from "./components/api/ApiService";
-import { Api } from "./components/base/Api";
-import { API_URL } from "./utils/constants";
+import { EventEmitter } from './components/base/Events.ts';
+import { Api } from './components/base/Api.ts';
+import { ApiService } from './components/api/ApiService.ts';
+import { API_URL } from './utils/constants.ts';
+import { cloneTemplate, ensureElement } from './utils/utils.ts';
+import { IBuyer, IOrderRequest, IProduct } from './types/index.ts';
 
-const products = new Catalog();
-console.log("Пустой мсассив", products.getProducts());
-products.setProducts(apiProducts.items);
-console.log("Заполненный массив", products.getProducts());
-console.log(
-  "Поиск по id",
-  products.getProductById("854cef69-976d-4c2a-a18c-2aa45046c390"),
-);
+import { Catalog } from './components/Models/Catalog.ts';
+import { Cart } from './components/Models/Cart.ts';
+import { Buyer } from './components/Models/Buyer.ts';
 
-const testProd = apiProducts.items[0];
+import { Header } from './components/views/Header.ts';
+import { Gallery } from './components/views/Gallery.ts';
+import { Modal } from './components/views/Modal.ts';
+import { CatalogProductCard } from './components/views/CatalogProductCard.ts';
+import { ExpandedProductCard } from './components/views/ExpandedProductCard.ts';
+import { CartProductCard } from './components/views/CartProductCard.ts';
+import { CartView } from './components/views/Cart.ts';
+import { OrderForm } from './components/views/OrderForm.ts';
+import { ContactsForm } from './components/views/ContactsForm.ts';
+import { OrderSuccess } from './components/views/OrderSuccess.ts';
 
-console.log("Проверяем setSelectedProduct/getSelectedProduct()");
-console.log("getSelectedProduct()", products.getSelectedProduct());
+const events = new EventEmitter();
+const api = new Api(API_URL);
+const apiService = new ApiService(api);
 
-products.setSelectedProduct(testProd);
+const catalogModel = new Catalog(events);
+const cartModel = new Cart(events);
+const buyerModel = new Buyer(events);
 
-console.log("setSelectedProduct()");
-console.log("getSelectedProduct()", products.getSelectedProduct());
+const cardCatalogTemplate = ensureElement<HTMLTemplateElement>('#card-catalog');
+const cardPreviewTemplate = ensureElement<HTMLTemplateElement>('#card-preview');
+const cardBasketTemplate = ensureElement<HTMLTemplateElement>('#card-basket');
+const basketTemplate = ensureElement<HTMLTemplateElement>('#basket');
+const orderTemplate = ensureElement<HTMLTemplateElement>('#order');
+const contactsTemplate = ensureElement<HTMLTemplateElement>('#contacts');
+const successTemplate = ensureElement<HTMLTemplateElement>('#success');
 
-const cart = new Cart();
+const header = new Header(events, ensureElement<HTMLElement>('.header'));
+const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'));
+const modal = new Modal(events, ensureElement<HTMLElement>('#modal-container'));
 
-console.log("cart addItem()");
-cart.addItem(testProd);
-console.log("cart getItems()", cart.getItems());
-console.log("cart removeItem()");
-cart.removeItem(testProd);
-console.log("cart getItems()", cart.getItems());
-console.log("cart addItem()");
-cart.addItem(testProd);
-console.log("cart getItems()", cart.getItems());
-console.log("cart clearCart()");
-cart.clearCart();
-console.log("cart getItems()", cart.getItems());
-console.log("cart addItem()");
-cart.addItem(testProd);
-console.log("cart getTotalPrice()", cart.getTotalPrice());
-console.log("cart getCartCount()", cart.getCartCount());
-console.log("cart hasItem()", cart.hasItem(testProd.id));
+const basketView = new CartView(events, cloneTemplate<HTMLElement>(basketTemplate));
+const orderForm = new OrderForm(events, cloneTemplate<HTMLFormElement>(orderTemplate));
+const contactsForm = new ContactsForm(events, cloneTemplate<HTMLFormElement>(contactsTemplate));
+const orderSuccess = new OrderSuccess(events, cloneTemplate<HTMLElement>(successTemplate));
 
-const john = new Buyer();
-john.saveData({
-  payment: "cash",
-  email: "1",
-  phone: "1",
-  address: "1",
+events.on('catalog:changed', () => {
+  const products = catalogModel.getProducts();
+  const cards = products.map((product) => {
+    const card = new CatalogProductCard(cloneTemplate<HTMLElement>(cardCatalogTemplate), {
+      onClick: () => events.emit('card:select', { id: product.id }),
+    });
+    return card.render({
+      title: product.title,
+      price: product.price,
+      category: product.category,
+      image: product.image,
+    });
+  });
+
+  gallery.render({ catalog: cards });
 });
 
-console.log("Buyer getData()", john.getData());
-console.log("Buyer clearData()");
-john.clearData();
-console.log("Buyer getData()", john.getData());
-console.log("Buyer saveData()");
-john.saveData({
-  payment: "card",
-  email: "2",
-  phone: "",
-  address: "2",
+events.on('product:selected', () => {
+  const product = catalogModel.getSelectedProduct();
+  if (!product) return;
+
+  const isInCart = cartModel.hasItem(product.id);
+  const isAvailable = product.price !== null;
+
+  const previewCard = new ExpandedProductCard(cloneTemplate<HTMLElement>(cardPreviewTemplate), {
+    onClick: () => events.emit('card:toggle', { id: product.id }),
+  });
+
+  modal.render({
+    content: previewCard.render({
+      title: product.title,
+      price: product.price,
+      category: product.category,
+      image: product.image,
+      description: product.description,
+      buttonText: !isAvailable ? 'Недоступно' : isInCart ? 'Удалить из корзины' : 'В корзину',
+      buttonDisabled: !isAvailable,
+    }),
+  });
 });
-console.log("Buyer getData()", john.getData());
-console.log("Buyer validate()", john.validate());
 
-const apiClient = new Api(API_URL);
-const catalogService = new ApiService(apiClient);
+events.on('cart:changed', () => {
+  const items = cartModel.getItems();
+  const total = cartModel.getTotalPrice();
 
-catalogService
+  header.render({ counter: cartModel.getCartCount() });
+
+  const basketItems = items.map((item, index) => {
+    const card = new CartProductCard(cloneTemplate<HTMLElement>(cardBasketTemplate), {
+      onClick: () => events.emit('basket:remove', { id: item.id }),
+    });
+    return card.render({
+      index: index + 1,
+      title: item.title,
+      price: item.price,
+    });
+  });
+
+  basketView.render({
+    items: basketItems,
+    total,
+    disabled: items.length === 0,
+  });
+});
+
+events.on('buyer:changed', () => {
+  const buyerData = buyerModel.getData();
+  const errors = buyerModel.validate();
+
+  const orderErrors = [errors.payment, errors.address].filter(Boolean).join('; ');
+  orderForm.render({
+    payment: buyerData.payment,
+    address: buyerData.address,
+    valid: !errors.payment && !errors.address,
+    errors: orderErrors,
+  });
+
+  const contactsErrors = [errors.email, errors.phone].filter(Boolean).join('; ');
+  contactsForm.render({
+    email: buyerData.email,
+    phone: buyerData.phone,
+    valid: !errors.email && !errors.phone,
+    errors: contactsErrors,
+  });
+});
+
+events.on<{ id: string }>('card:select', ({ id }) => {
+  const product = catalogModel.getProductById(id);
+  if (product) {
+    catalogModel.setSelectedProduct(product);
+  }
+});
+
+events.on<{ id: string }>('card:toggle', ({ id }) => {
+  const product = catalogModel.getProductById(id);
+  if (!product) return;
+
+  if (cartModel.hasItem(product.id)) {
+    cartModel.removeItem(product);
+  } else {
+    cartModel.addItem(product);
+  }
+
+  modal.close();
+});
+
+events.on<{ id: string }>('basket:remove', ({ id }) => {
+  const product = catalogModel.getProductById(id);
+  if (product) {
+    cartModel.removeItem(product);
+  }
+});
+
+events.on('basket:open', () => {
+  basketView.render({
+    disabled: cartModel.getCartCount() === 0,
+  });
+  modal.render({
+    content: basketView.render(),
+  });
+});
+
+events.on('order:open', () => {
+  const buyerData = buyerModel.getData();
+  const errors = buyerModel.validate();
+  const orderErrors = [errors.payment, errors.address].filter(Boolean).join('; ');
+
+  modal.render({
+    content: orderForm.render({
+      payment: buyerData.payment,
+      address: buyerData.address,
+      valid: !errors.payment && !errors.address,
+      errors: orderErrors,
+    }),
+  });
+});
+
+events.on<{ field: keyof IBuyer; value: string }>('order:change', ({ field, value }) => {
+  buyerModel.saveData({ [field]: value });
+});
+
+events.on('order:submit', () => {
+  const buyerData = buyerModel.getData();
+  const errors = buyerModel.validate();
+  const contactsErrors = [errors.email, errors.phone].filter(Boolean).join('; ');
+
+  modal.render({
+    content: contactsForm.render({
+      email: buyerData.email,
+      phone: buyerData.phone,
+      valid: !errors.email && !errors.phone,
+      errors: contactsErrors,
+    }),
+  });
+});
+
+events.on<{ field: keyof IBuyer; value: string }>('contacts:change', ({ field, value }) => {
+  buyerModel.saveData({ [field]: value });
+});
+
+events.on('contacts:submit', () => {
+  const orderData: IOrderRequest = {
+    ...buyerModel.getData(),
+    total: cartModel.getTotalPrice(),
+    items: cartModel.getItems().map((item: IProduct) => item.id),
+  };
+
+  apiService
+    .sendOrder(orderData)
+    .then((result) => {
+      cartModel.clearCart();
+      buyerModel.clearData();
+      modal.render({
+        content: orderSuccess.render({
+          total: result.total,
+        }),
+      });
+    })
+    .catch((err) => {
+      console.error('Ошибка при оформлении заказа:', err);
+    });
+});
+
+events.on('success:close', () => {
+  modal.close();
+});
+
+apiService
   .getProducts()
-  .then((data) => {
-    products.setProducts(data.items);
-    console.log("Каталог из API:", products.getProducts());
+  .then((response) => {
+    catalogModel.setProducts(response.items);
   })
-  .catch((e) => {
-    console.error("Ошибка получения", e);
-  })
-  
+  .catch((err) => {
+    console.error('Ошибка загрузки каталога с сервера:', err);
+  });

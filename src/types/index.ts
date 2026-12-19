@@ -30,11 +30,29 @@ export interface IProduct {
   price: number | null;
 }
 
+export interface ICart {
+  id: string;
+  quantity: number;
+}
+
 export interface IBuyer {
   payment: TPayment;
   email: string;
   phone: string;
   address: string;
+}
+
+export interface IHeader {
+  counter: number;
+}
+
+export interface IGallery {
+  catalog: HTMLElement[];
+}
+
+export interface IOrderRequest extends IBuyer {
+  total: number;
+  items: string[];
 }
 
 export type ValidationErrors = Partial<Record<keyof IBuyer, string>>;

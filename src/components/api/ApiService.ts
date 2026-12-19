@@ -1,4 +1,4 @@
-import { IApi, CatalogResponse, OrderPayload } from "../../types/index";
+import { IApi, CatalogResponse, OrderPayload, IOrderRequest } from "../../types/index";
 
 export class ApiService {
   private iApi: IApi;
@@ -11,7 +11,7 @@ export class ApiService {
     return this.iApi.get<CatalogResponse>("/product/");
   }
 
-  sendOrder(data: OrderPayload): Promise<OrderPayload> {
+  sendOrder(data: IOrderRequest): Promise<OrderPayload> {
     return this.iApi.post<OrderPayload>("/order/", data);
   }
 }
