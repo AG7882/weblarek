@@ -1,26 +1,26 @@
-import './scss/styles.scss';
+import "./scss/styles.scss";
 
-import { EventEmitter } from './components/base/Events.ts';
-import { Api } from './components/base/Api.ts';
-import { ApiService } from './components/api/ApiService.ts';
-import { API_URL } from './utils/constants.ts';
-import { cloneTemplate, ensureElement } from './utils/utils.ts';
-import { IBuyer, IOrderRequest, IProduct } from './types/index.ts';
+import { EventEmitter } from "./components/base/Events.ts";
+import { Api } from "./components/base/Api.ts";
+import { ApiService } from "./components/api/ApiService.ts";
+import { API_URL } from "./utils/constants.ts";
+import { cloneTemplate, ensureElement } from "./utils/utils.ts";
+import { IBuyer, IOrderRequest, IProduct } from "./types/index.ts";
 
-import { Catalog } from './components/Models/Catalog.ts';
-import { Cart } from './components/Models/Cart.ts';
-import { Buyer } from './components/Models/Buyer.ts';
+import { Catalog } from "./components/Models/Catalog.ts";
+import { Cart } from "./components/Models/Cart.ts";
+import { Buyer } from "./components/Models/Buyer.ts";
 
-import { Header } from './components/views/Header.ts';
-import { Gallery } from './components/views/Gallery.ts';
-import { Modal } from './components/views/Modal.ts';
-import { CatalogProductCard } from './components/views/CatalogProductCard.ts';
-import { ExpandedProductCard } from './components/views/ExpandedProductCard.ts';
-import { CartProductCard } from './components/views/CartProductCard.ts';
-import { CartView } from './components/views/Cart.ts';
-import { OrderForm } from './components/views/OrderForm.ts';
-import { ContactsForm } from './components/views/ContactsForm.ts';
-import { OrderSuccess } from './components/views/OrderSuccess.ts';
+import { Header } from "./components/views/Header.ts";
+import { Gallery } from "./components/views/Gallery.ts";
+import { Modal } from "./components/views/Modal.ts";
+import { CatalogProductCard } from "./components/views/CatalogProductCard.ts";
+import { ExpandedProductCard } from "./components/views/ExpandedProductCard.ts";
+import { CartProductCard } from "./components/views/CartProductCard.ts";
+import { CartView } from "./components/views/Cart.ts";
+import { OrderForm } from "./components/views/OrderForm.ts";
+import { ContactsForm } from "./components/views/ContactsForm.ts";
+import { OrderSuccess } from "./components/views/OrderSuccess.ts";
 
 const events = new EventEmitter();
 const api = new Api(API_URL);
@@ -30,29 +30,44 @@ const catalogModel = new Catalog(events);
 const cartModel = new Cart(events);
 const buyerModel = new Buyer(events);
 
-const cardCatalogTemplate = ensureElement<HTMLTemplateElement>('#card-catalog');
-const cardPreviewTemplate = ensureElement<HTMLTemplateElement>('#card-preview');
-const cardBasketTemplate = ensureElement<HTMLTemplateElement>('#card-basket');
-const basketTemplate = ensureElement<HTMLTemplateElement>('#basket');
-const orderTemplate = ensureElement<HTMLTemplateElement>('#order');
-const contactsTemplate = ensureElement<HTMLTemplateElement>('#contacts');
-const successTemplate = ensureElement<HTMLTemplateElement>('#success');
+const cardCatalogTemplate = ensureElement<HTMLTemplateElement>("#card-catalog");
+const cardPreviewTemplate = ensureElement<HTMLTemplateElement>("#card-preview");
+const cardBasketTemplate = ensureElement<HTMLTemplateElement>("#card-basket");
+const basketTemplate = ensureElement<HTMLTemplateElement>("#basket");
+const orderTemplate = ensureElement<HTMLTemplateElement>("#order");
+const contactsTemplate = ensureElement<HTMLTemplateElement>("#contacts");
+const successTemplate = ensureElement<HTMLTemplateElement>("#success");
 
-const header = new Header(events, ensureElement<HTMLElement>('.header'));
-const gallery = new Gallery(ensureElement<HTMLElement>('.gallery'));
-const modal = new Modal(events, ensureElement<HTMLElement>('#modal-container'));
+const header = new Header(events, ensureElement<HTMLElement>(".header"));
+const gallery = new Gallery(ensureElement<HTMLElement>(".gallery"));
+const modal = new Modal(events, ensureElement<HTMLElement>("#modal-container"));
 
-const basketView = new CartView(events, cloneTemplate<HTMLElement>(basketTemplate));
-const orderForm = new OrderForm(events, cloneTemplate<HTMLFormElement>(orderTemplate));
-const contactsForm = new ContactsForm(events, cloneTemplate<HTMLFormElement>(contactsTemplate));
-const orderSuccess = new OrderSuccess(events, cloneTemplate<HTMLElement>(successTemplate));
+const basketView = new CartView(
+  events,
+  cloneTemplate<HTMLElement>(basketTemplate),
+);
+const orderForm = new OrderForm(
+  events,
+  cloneTemplate<HTMLFormElement>(orderTemplate),
+);
+const contactsForm = new ContactsForm(
+  events,
+  cloneTemplate<HTMLFormElement>(contactsTemplate),
+);
+const orderSuccess = new OrderSuccess(
+  events,
+  cloneTemplate<HTMLElement>(successTemplate),
+);
 
-events.on('catalog:changed', () => {
+events.on("catalog:changed", () => {
   const products = catalogModel.getProducts();
   const cards = products.map((product) => {
-    const card = new CatalogProductCard(cloneTemplate<HTMLElement>(cardCatalogTemplate), {
-      onClick: () => events.emit('card:select', { id: product.id }),
-    });
+    const card = new CatalogProductCard(
+      cloneTemplate<HTMLElement>(cardCatalogTemplate),
+      {
+        onClick: () => events.emit("card:select", { id: product.id }),
+      },
+    );
     return card.render({
       title: product.title,
       price: product.price,
@@ -64,16 +79,19 @@ events.on('catalog:changed', () => {
   gallery.render({ catalog: cards });
 });
 
-events.on('product:selected', () => {
+events.on("product:selected", () => {
   const product = catalogModel.getSelectedProduct();
   if (!product) return;
 
   const isInCart = cartModel.hasItem(product.id);
   const isAvailable = product.price !== null;
 
-  const previewCard = new ExpandedProductCard(cloneTemplate<HTMLElement>(cardPreviewTemplate), {
-    onClick: () => events.emit('card:toggle', { id: product.id }),
-  });
+  const previewCard = new ExpandedProductCard(
+    cloneTemplate<HTMLElement>(cardPreviewTemplate),
+    {
+      onClick: () => events.emit("card:toggle", { id: product.id }),
+    },
+  );
 
   modal.render({
     content: previewCard.render({
@@ -82,22 +100,29 @@ events.on('product:selected', () => {
       category: product.category,
       image: product.image,
       description: product.description,
-      buttonText: !isAvailable ? 'Недоступно' : isInCart ? 'Удалить из корзины' : 'В корзину',
+      buttonText: !isAvailable
+        ? "Недоступно"
+        : isInCart
+          ? "Удалить из корзины"
+          : "В корзину",
       buttonDisabled: !isAvailable,
     }),
   });
 });
 
-events.on('cart:changed', () => {
+events.on("cart:changed", () => {
   const items = cartModel.getItems();
   const total = cartModel.getTotalPrice();
 
   header.render({ counter: cartModel.getCartCount() });
 
   const basketItems = items.map((item, index) => {
-    const card = new CartProductCard(cloneTemplate<HTMLElement>(cardBasketTemplate), {
-      onClick: () => events.emit('basket:remove', { id: item.id }),
-    });
+    const card = new CartProductCard(
+      cloneTemplate<HTMLElement>(cardBasketTemplate),
+      {
+        onClick: () => events.emit("basket:remove", { id: item.id }),
+      },
+    );
     return card.render({
       index: index + 1,
       title: item.title,
@@ -112,11 +137,13 @@ events.on('cart:changed', () => {
   });
 });
 
-events.on('buyer:changed', () => {
+events.on("buyer:changed", () => {
   const buyerData = buyerModel.getData();
   const errors = buyerModel.validate();
 
-  const orderErrors = [errors.payment, errors.address].filter(Boolean).join('; ');
+  const orderErrors = [errors.payment, errors.address]
+    .filter(Boolean)
+    .join("; ");
   orderForm.render({
     payment: buyerData.payment,
     address: buyerData.address,
@@ -124,7 +151,9 @@ events.on('buyer:changed', () => {
     errors: orderErrors,
   });
 
-  const contactsErrors = [errors.email, errors.phone].filter(Boolean).join('; ');
+  const contactsErrors = [errors.email, errors.phone]
+    .filter(Boolean)
+    .join("; ");
   contactsForm.render({
     email: buyerData.email,
     phone: buyerData.phone,
@@ -133,14 +162,14 @@ events.on('buyer:changed', () => {
   });
 });
 
-events.on<{ id: string }>('card:select', ({ id }) => {
+events.on<{ id: string }>("card:select", ({ id }) => {
   const product = catalogModel.getProductById(id);
   if (product) {
     catalogModel.setSelectedProduct(product);
   }
 });
 
-events.on<{ id: string }>('card:toggle', ({ id }) => {
+events.on<{ id: string }>("card:toggle", ({ id }) => {
   const product = catalogModel.getProductById(id);
   if (!product) return;
 
@@ -153,14 +182,14 @@ events.on<{ id: string }>('card:toggle', ({ id }) => {
   modal.close();
 });
 
-events.on<{ id: string }>('basket:remove', ({ id }) => {
+events.on<{ id: string }>("basket:remove", ({ id }) => {
   const product = catalogModel.getProductById(id);
   if (product) {
     cartModel.removeItem(product);
   }
 });
 
-events.on('basket:open', () => {
+events.on("basket:open", () => {
   basketView.render({
     disabled: cartModel.getCartCount() === 0,
   });
@@ -169,10 +198,12 @@ events.on('basket:open', () => {
   });
 });
 
-events.on('order:open', () => {
+events.on("order:open", () => {
   const buyerData = buyerModel.getData();
   const errors = buyerModel.validate();
-  const orderErrors = [errors.payment, errors.address].filter(Boolean).join('; ');
+  const orderErrors = [errors.payment, errors.address]
+    .filter(Boolean)
+    .join("; ");
 
   modal.render({
     content: orderForm.render({
@@ -184,14 +215,19 @@ events.on('order:open', () => {
   });
 });
 
-events.on<{ field: keyof IBuyer; value: string }>('order:change', ({ field, value }) => {
-  buyerModel.saveData({ [field]: value });
-});
+events.on<{ field: keyof IBuyer; value: string }>(
+  "order:change",
+  ({ field, value }) => {
+    buyerModel.saveData({ [field]: value });
+  },
+);
 
-events.on('order:submit', () => {
+events.on("order:submit", () => {
   const buyerData = buyerModel.getData();
   const errors = buyerModel.validate();
-  const contactsErrors = [errors.email, errors.phone].filter(Boolean).join('; ');
+  const contactsErrors = [errors.email, errors.phone]
+    .filter(Boolean)
+    .join("; ");
 
   modal.render({
     content: contactsForm.render({
@@ -203,11 +239,14 @@ events.on('order:submit', () => {
   });
 });
 
-events.on<{ field: keyof IBuyer; value: string }>('contacts:change', ({ field, value }) => {
-  buyerModel.saveData({ [field]: value });
-});
+events.on<{ field: keyof IBuyer; value: string }>(
+  "contacts:change",
+  ({ field, value }) => {
+    buyerModel.saveData({ [field]: value });
+  },
+);
 
-events.on('contacts:submit', () => {
+events.on("contacts:submit", () => {
   const orderData: IOrderRequest = {
     ...buyerModel.getData(),
     total: cartModel.getTotalPrice(),
@@ -226,11 +265,11 @@ events.on('contacts:submit', () => {
       });
     })
     .catch((err) => {
-      console.error('Ошибка при оформлении заказа:', err);
+      console.error("Ошибка при оформлении заказа:", err);
     });
 });
 
-events.on('success:close', () => {
+events.on("success:close", () => {
   modal.close();
 });
 
@@ -240,5 +279,5 @@ apiService
     catalogModel.setProducts(response.items);
   })
   .catch((err) => {
-    console.error('Ошибка загрузки каталога с сервера:', err);
+    console.error("Ошибка загрузки:", err);
   });
