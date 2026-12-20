@@ -1,12 +1,7 @@
-import { BaseForm } from './BaseForm.ts';
-import { IEvents } from '../base/Events.ts';
-import { TPayment } from '../../types/index.ts';
-import { ensureElement } from '../../utils/utils.ts';
-
-export interface IOrderFormData {
-  payment: TPayment;
-  address: string;
-}
+import { BaseForm } from "./BaseForm.ts";
+import { IEvents } from "../base/Events.ts";
+import { TPayment, IOrderFormData } from "../../types/index.ts";
+import { ensureElement } from "../../utils/utils.ts";
 
 export class OrderForm extends BaseForm<IOrderFormData> {
   protected cardButton: HTMLButtonElement;
@@ -16,22 +11,31 @@ export class OrderForm extends BaseForm<IOrderFormData> {
   constructor(events: IEvents, container: HTMLFormElement) {
     super(events, container);
 
-    this.cardButton = ensureElement<HTMLButtonElement>('button[name="card"]', this.container);
-    this.cashButton = ensureElement<HTMLButtonElement>('button[name="cash"]', this.container);
-    this.addressInput = ensureElement<HTMLInputElement>('input[name="address"]', this.container);
+    this.cardButton = ensureElement<HTMLButtonElement>(
+      'button[name="card"]',
+      this.container,
+    );
+    this.cashButton = ensureElement<HTMLButtonElement>(
+      'button[name="cash"]',
+      this.container,
+    );
+    this.addressInput = ensureElement<HTMLInputElement>(
+      'input[name="address"]',
+      this.container,
+    );
 
-    this.cardButton.addEventListener('click', () => {
-      this.onInputChange('payment', 'card');
+    this.cardButton.addEventListener("click", () => {
+      this.onInputChange("payment", "card");
     });
 
-    this.cashButton.addEventListener('click', () => {
-      this.onInputChange('payment', 'cash');
+    this.cashButton.addEventListener("click", () => {
+      this.onInputChange("payment", "cash");
     });
   }
 
   set payment(value: TPayment) {
-    this.cardButton.classList.toggle('button_alt-active', value === 'card');
-    this.cashButton.classList.toggle('button_alt-active', value === 'cash');
+    this.cardButton.classList.toggle("button_alt-active", value === "card");
+    this.cashButton.classList.toggle("button_alt-active", value === "cash");
   }
 
   set address(value: string) {

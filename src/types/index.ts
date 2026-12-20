@@ -55,4 +55,50 @@ export interface IOrderRequest extends IBuyer {
   items: string[];
 }
 
+export interface ICardActions {
+  onClick: (event: MouseEvent) => void;
+}
+
+export interface IBaseCardData {
+  title: string;
+  price: number | null;
+}
+
+export interface IBasketViewData {
+  items: HTMLElement[];
+  total: number;
+  disabled: boolean;
+}
+
+export interface IBasketCardData extends IBaseCardData {
+  index: number;
+}
+
+export interface ICatalogCardData extends IBaseCardData {
+  category: string;
+  image: string;
+}
+
+export interface IContactsFormData {
+  email: string;
+  phone: string;
+}
+
+export interface IPreviewCardData extends IBaseCardData {
+  category: string;
+  image: string;
+  description: string;
+  buttonText: string;
+  buttonDisabled: boolean;
+}
+
+export interface IOrderFormData {
+  payment: TPayment;
+  address: string;
+}
+
+export interface IOrderSuccessData {
+  total: number;
+}
+
 export type ValidationErrors = Partial<Record<keyof IBuyer, string>>;

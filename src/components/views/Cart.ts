@@ -1,28 +1,41 @@
-import { Component } from '../base/Component.ts';
-import { IEvents } from '../base/Events.ts';
-import { ensureElement } from '../../utils/utils.ts';
-import { settings } from '../../utils/constants.ts';
+import { Component } from "../base/Component.ts";
+import { IEvents } from "../base/Events.ts";
+import { ensureElement } from "../../utils/utils.ts";
+import { settings } from "../../utils/constants.ts";
+import { IBasketViewData } from "../../types/index.ts";
 
-export interface IBasketViewData {
+/*export interface IBasketViewData {
   items: HTMLElement[];
   total: number;
   disabled: boolean;
-}
+}*/
 
 export class CartView extends Component<IBasketViewData> {
   protected listElement: HTMLElement;
   protected totalElement: HTMLElement;
   protected buttonElement: HTMLButtonElement;
 
-  constructor(protected events: IEvents, container: HTMLElement) {
+  constructor(
+    protected events: IEvents,
+    container: HTMLElement,
+  ) {
     super(container);
 
-    this.listElement = ensureElement<HTMLElement>('.basket__list', this.container);
-    this.totalElement = ensureElement<HTMLElement>('.basket__price', this.container);
-    this.buttonElement = ensureElement<HTMLButtonElement>('.basket__button', this.container);
+    this.listElement = ensureElement<HTMLElement>(
+      ".basket__list",
+      this.container,
+    );
+    this.totalElement = ensureElement<HTMLElement>(
+      ".basket__price",
+      this.container,
+    );
+    this.buttonElement = ensureElement<HTMLButtonElement>(
+      ".basket__button",
+      this.container,
+    );
 
-    this.buttonElement.addEventListener('click', () => {
-      this.events.emit('order:open');
+    this.buttonElement.addEventListener("click", () => {
+      this.events.emit("order:open");
     });
   }
 
@@ -38,9 +51,7 @@ export class CartView extends Component<IBasketViewData> {
     this.buttonElement.disabled = value;
   }
 
-
-
- /*
+  /*
   private getCartItems(): ICart[] {
     const items: ICart[] = [];
     const itemElements = Array.from(this.itemsContainer.querySelectorAll('.cart__item')) as HTMLElement[];

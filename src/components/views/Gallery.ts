@@ -1,5 +1,5 @@
-import { Component } from '../base/Component.ts';
-import { IGallery } from '../../types/index.ts';
+import { Component } from "../base/Component.ts";
+import { IGallery } from "../../types/index.ts";
 
 export class Gallery extends Component<IGallery> {
   constructor(container: HTMLElement) {

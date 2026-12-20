@@ -1,9 +1,6 @@
-import { BaseProductCard, IBaseCardData, ICardActions } from './BaseProductCard.ts';
-import { ensureElement } from '../../utils/utils.ts';
-
-export interface IBasketCardData extends IBaseCardData {
-  index: number;
-}
+import { BaseProductCard } from "./BaseProductCard.ts";
+import { ensureElement } from "../../utils/utils.ts";
+import { ICardActions, IBasketCardData } from "../../types/index.ts";
 
 export class CartProductCard extends BaseProductCard<IBasketCardData> {
   protected indexElement: HTMLElement;
@@ -12,11 +9,17 @@ export class CartProductCard extends BaseProductCard<IBasketCardData> {
   constructor(container: HTMLElement, actions?: ICardActions) {
     super(container);
 
-    this.indexElement = ensureElement<HTMLElement>('.basket__item-index', this.container);
-    this.deleteButton = ensureElement<HTMLButtonElement>('.basket__item-delete', this.container);
+    this.indexElement = ensureElement<HTMLElement>(
+      ".basket__item-index",
+      this.container,
+    );
+    this.deleteButton = ensureElement<HTMLButtonElement>(
+      ".basket__item-delete",
+      this.container,
+    );
 
     if (actions?.onClick) {
-      this.deleteButton.addEventListener('click', actions.onClick);
+      this.deleteButton.addEventListener("click", actions.onClick);
     }
   }
 

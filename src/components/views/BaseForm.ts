@@ -1,6 +1,6 @@
-import { Component } from '../base/Component.ts';
-import { IEvents } from '../base/Events.ts';
-import { ensureElement } from '../../utils/utils.ts';
+import { Component } from "../base/Component.ts";
+import { IEvents } from "../base/Events.ts";
+import { ensureElement } from "../../utils/utils.ts";
 
 export interface IFormState {
   valid: boolean;
@@ -12,21 +12,30 @@ export abstract class BaseForm<T> extends Component<IFormState & T> {
   protected errorsElement: HTMLElement;
   protected formElement: HTMLFormElement;
 
-  constructor(protected events: IEvents, container: HTMLFormElement) {
+  constructor(
+    protected events: IEvents,
+    container: HTMLFormElement,
+  ) {
     super(container);
     this.formElement = container;
 
-    this.submitButton = ensureElement<HTMLButtonElement>('button[type="submit"]', this.container);
-    this.errorsElement = ensureElement<HTMLElement>('.form__errors', this.container);
+    this.submitButton = ensureElement<HTMLButtonElement>(
+      'button[type="submit"]',
+      this.container,
+    );
+    this.errorsElement = ensureElement<HTMLElement>(
+      ".form__errors",
+      this.container,
+    );
 
-    this.formElement.addEventListener('input', (event: Event) => {
+    this.formElement.addEventListener("input", (event: Event) => {
       const target = event.target as HTMLInputElement;
       const field = target.name as keyof T;
       const value = target.value;
       this.onInputChange(field, value);
     });
 
-    this.formElement.addEventListener('submit', (event: Event) => {
+    this.formElement.addEventListener("submit", (event: Event) => {
       event.preventDefault();
       this.events.emit(`${this.formElement.name}:submit`);
     });

@@ -1,11 +1,7 @@
-import { BaseForm } from './BaseForm.ts';
-import { IEvents } from '../base/Events.ts';
-import { ensureElement } from '../../utils/utils.ts';
-
-export interface IContactsFormData {
-  email: string;
-  phone: string;
-}
+import { BaseForm } from "./BaseForm.ts";
+import { IEvents } from "../base/Events.ts";
+import { ensureElement } from "../../utils/utils.ts";
+import { IContactsFormData } from "../../types/index.ts";
 
 export class ContactsForm extends BaseForm<IContactsFormData> {
   protected emailInput: HTMLInputElement;
@@ -14,8 +10,14 @@ export class ContactsForm extends BaseForm<IContactsFormData> {
   constructor(events: IEvents, container: HTMLFormElement) {
     super(events, container);
 
-    this.emailInput = ensureElement<HTMLInputElement>('input[name="email"]', this.container);
-    this.phoneInput = ensureElement<HTMLInputElement>('input[name="phone"]', this.container);
+    this.emailInput = ensureElement<HTMLInputElement>(
+      'input[name="email"]',
+      this.container,
+    );
+    this.phoneInput = ensureElement<HTMLInputElement>(
+      'input[name="phone"]',
+      this.container,
+    );
   }
 
   set email(value: string) {
