@@ -411,7 +411,7 @@ Presenter - презентер содержит основную логику п
 
 `"card:toggle", ({ id })` - удаление/добавление по id.
 
-`"basket:remove", ({ id })` - удаление по id..
+`"basketCard:action", ({ id })` - удаление по id..
 
 `basket:open` - открытие корзины.
 

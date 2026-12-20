@@ -25,16 +25,18 @@ export class OrderForm extends BaseForm<IOrderFormData> {
     );
 
     this.cardButton.addEventListener("click", () => {
-      this.onInputChange("payment", "card");
+      this.emitChange({ payment: "card" });
     });
 
     this.cashButton.addEventListener("click", () => {
-      this.onInputChange("payment", "cash");
+      this.emitChange({ payment: "cash" });
     });
   }
 
-  protected isFieldName(name: string): name is keyof IOrderFormData {
-    return name === "address";
+  protected onTextInput(name: string, value: string): void {
+    if (name === "address") {
+      this.emitChange({ address: value });
+    }
   }
 
   set payment(value: TPayment) {

@@ -5,7 +5,12 @@ import { Api } from "./components/base/Api.ts";
 import { ApiService } from "./components/api/ApiService.ts";
 import { API_URL } from "./utils/constants.ts";
 import { cloneTemplate, ensureElement } from "./utils/utils.ts";
-import { IBuyer, IOrderRequest, IProduct } from "./types/index.ts";
+import {
+  IOrderRequest,
+  IProduct,
+  IOrderFormData,
+  IContactsFormData,
+} from "./types/index.ts";
 
 import { Catalog } from "./components/Models/Catalog.ts";
 import { Cart } from "./components/Models/Cart.ts";
@@ -130,7 +135,7 @@ events.on("cart:changed", () => {
     const card = new CartProductCard(
       cloneTemplate<HTMLElement>(cardBasketTemplate),
       {
-        onClick: () => events.emit("basket:remove", { id: item.id }),
+        onClick: () => events.emit("basketCard:action", { id: item.id }),
       },
     );
     return card.render({
@@ -192,7 +197,7 @@ events.on<{ id: string }>("card:toggle", ({ id }) => {
   modal.close();
 });
 
-events.on<{ id: string }>("basket:remove", ({ id }) => {
+events.on<{ id: string }>("basketCard:action", ({ id }) => {
   const product = catalogModel.getProductById(id);
   if (product) {
     cartModel.removeItem(product);
@@ -225,12 +230,9 @@ events.on("order:open", () => {
   });
 });
 
-events.on<{ field: keyof IBuyer; value: string }>(
-  "order:change",
-  ({ field, value }) => {
-    buyerModel.saveData({ [field]: value });
-  },
-);
+events.on<Partial<IOrderFormData>>("order:change", (changes) => {
+  buyerModel.saveData(changes);
+});
 
 events.on("order:submit", () => {
   const buyerData = buyerModel.getData();
@@ -249,12 +251,9 @@ events.on("order:submit", () => {
   });
 });
 
-events.on<{ field: keyof IBuyer; value: string }>(
-  "contacts:change",
-  ({ field, value }) => {
-    buyerModel.saveData({ [field]: value });
-  },
-);
+events.on<Partial<IContactsFormData>>("contacts:change", (changes) => {
+  buyerModel.saveData(changes);
+});
 
 events.on("contacts:submit", () => {
   const orderData: IOrderRequest = {

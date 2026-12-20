@@ -81,9 +81,7 @@ export interface ICatalogCardData extends IBaseCardData {
 
 export type IContactsFormData = Pick<IBuyer, "email" | "phone">;
 
-export interface IPreviewCardData extends IBaseCardData {
-  category: string;
-  image: string;
+export interface IPreviewCardData extends ICatalogCardData {
   description: string;
   buttonText: string;
   buttonDisabled: boolean;

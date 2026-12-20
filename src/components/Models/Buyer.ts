@@ -14,7 +14,7 @@ export class Buyer {
     if (data.address !== undefined) this._address = data.address;
     if (data.phone !== undefined) this._phone = data.phone;
     if (data.email !== undefined) this._email = data.email;
-    this.events.emit('buyer:changed', this.getData());
+    this.events.emit("buyer:changed");
   }
 
   getData(): IBuyer {
@@ -31,7 +31,7 @@ export class Buyer {
     this._address = '';
     this._phone = '';
     this._email = '';
-    this.events.emit('buyer:changed', this.getData());
+    this.events.emit("buyer:changed");
   }
 
   validate(): ValidationErrors {

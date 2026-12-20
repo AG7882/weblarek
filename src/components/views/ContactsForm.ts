@@ -20,8 +20,12 @@ export class ContactsForm extends BaseForm<IContactsFormData> {
     );
   }
 
-  protected isFieldName(name: string): name is keyof IContactsFormData {
-    return name === "email" || name === "phone";
+  protected onTextInput(name: string, value: string): void {
+    if (name === "email") {
+      this.emitChange({ email: value });
+    } else if (name === "phone") {
+      this.emitChange({ phone: value });
+    }
   }
 
   set email(value: string) {

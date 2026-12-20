@@ -30,12 +30,9 @@ export abstract class BaseForm<T extends object> extends Component<
       this.container,
     );
 
-    this.formElement.addEventListener("input", (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLInputElement)) return;
-
-      if (this.isFieldName(target.name)) {
-        this.onInputChange(target.name, target.value as T[typeof target.name]);
+    this.formElement.addEventListener("input", ({ target }) => {
+      if (target instanceof HTMLInputElement) {
+        this.onTextInput(target.name, target.value);
       }
     });
 
@@ -45,18 +42,10 @@ export abstract class BaseForm<T extends object> extends Component<
     });
   }
 
-  protected abstract isFieldName(
-    name: string,
-  ): name is Extract<keyof T, string>;
+  protected abstract onTextInput(name: string, value: string): void;
 
-  protected onInputChange<K extends Extract<keyof T, string>>(
-    field: K,
-    value: T[K],
-  ): void {
-    this.events.emit(`${this.formElement.name}:change`, {
-      field,
-      value,
-    });
+  protected emitChange(changes: Partial<T>): void {
+    this.events.emit(`${this.formElement.name}:change`, changes);
   }
 
   set valid(value: boolean) {
