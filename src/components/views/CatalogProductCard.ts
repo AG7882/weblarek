@@ -27,10 +27,13 @@ export class CatalogProductCard extends BaseProductCard<ICatalogCardData> {
   set category(value: string) {
     this.categoryElement.textContent = value;
     this.categoryElement.className = "card__category";
-    const modifier = categoryMap[value as keyof typeof categoryMap];
-    if (modifier) {
-      this.categoryElement.classList.add(modifier);
-    }
+    //const modifier = categoryMap[value as keyof typeof categoryMap];
+    const modifier = Object.prototype.hasOwnProperty.call(categoryMap, value)
+      ? categoryMap[value as keyof typeof categoryMap]
+      : categoryMap["другое"];
+    //if (modifier) {
+    this.categoryElement.classList.add(modifier);
+    //}
   }
 
   set image(value: string) {

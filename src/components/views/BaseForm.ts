@@ -7,7 +7,9 @@ export interface IFormState {
   errors: string;
 }
 
-export abstract class BaseForm<T> extends Component<IFormState & T> {
+export abstract class BaseForm<T extends object> extends Component<
+  IFormState & T
+> {
   protected submitButton: HTMLButtonElement;
   protected errorsElement: HTMLElement;
   protected formElement: HTMLFormElement;
@@ -29,10 +31,12 @@ export abstract class BaseForm<T> extends Component<IFormState & T> {
     );
 
     this.formElement.addEventListener("input", (event: Event) => {
-      const target = event.target as HTMLInputElement;
-      const field = target.name as keyof T;
-      const value = target.value;
-      this.onInputChange(field, value);
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+
+      if (this.isFieldName(target.name)) {
+        this.onInputChange(target.name, target.value as T[typeof target.name]);
+      }
     });
 
     this.formElement.addEventListener("submit", (event: Event) => {
@@ -41,7 +45,14 @@ export abstract class BaseForm<T> extends Component<IFormState & T> {
     });
   }
 
-  protected onInputChange(field: keyof T, value: string): void {
+  protected abstract isFieldName(
+    name: string,
+  ): name is Extract<keyof T, string>;
+
+  protected onInputChange<K extends Extract<keyof T, string>>(
+    field: K,
+    value: T[K],
+  ): void {
     this.events.emit(`${this.formElement.name}:change`, {
       field,
       value,

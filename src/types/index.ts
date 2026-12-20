@@ -79,10 +79,7 @@ export interface ICatalogCardData extends IBaseCardData {
   image: string;
 }
 
-export interface IContactsFormData {
-  email: string;
-  phone: string;
-}
+export type IContactsFormData = Pick<IBuyer, "email" | "phone">;
 
 export interface IPreviewCardData extends IBaseCardData {
   category: string;
@@ -92,10 +89,7 @@ export interface IPreviewCardData extends IBaseCardData {
   buttonDisabled: boolean;
 }
 
-export interface IOrderFormData {
-  payment: TPayment;
-  address: string;
-}
+export type IOrderFormData = Pick<IBuyer, "payment" | "address">;
 
 export interface IOrderSuccessData {
   total: number;

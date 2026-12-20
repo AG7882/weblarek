@@ -1,7 +1,7 @@
 import { Component } from "../base/Component.ts";
 import { ensureElement } from "../../utils/utils.ts";
 import { settings } from "../../utils/constants.ts";
-import { ICardActions, IBaseCardData } from "../../types/index.ts";
+import { IBaseCardData } from "../../types/index.ts";
 
 /*export interface ICardActions {
   onClick: (event: MouseEvent) => void;

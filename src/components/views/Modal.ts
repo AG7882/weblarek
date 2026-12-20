@@ -1,6 +1,6 @@
 import { ensureElement } from "../../utils/utils.ts";
 import { Component } from "../base/Component.ts";
-import { IEvents } from "../base/Events.ts";
+//import { IEvents } from "../base/Events.ts";
 
 export interface IModalData {
   content: HTMLElement;
@@ -10,10 +10,7 @@ export class Modal extends Component<IModalData> {
   protected closeButton: HTMLButtonElement;
   protected contentElement: HTMLElement;
 
-  constructor(
-    protected events: IEvents,
-    container: HTMLElement,
-  ) {
+  constructor(container: HTMLElement) {
     super(container);
 
     this.closeButton = ensureElement<HTMLButtonElement>(
@@ -47,14 +44,14 @@ export class Modal extends Component<IModalData> {
   open(): void {
     this.container.classList.add("modal_active");
     document.addEventListener("keydown", this.handleEscape);
-    this.events.emit("modal:open");
+    //this.events.emit("modal:open");
   }
 
   close(): void {
     this.container.classList.remove("modal_active");
     document.removeEventListener("keydown", this.handleEscape);
     this.content = null;
-    this.events.emit("modal:close");
+    //this.events.emit("modal:close");
   }
 
   private handleEscape = (event: KeyboardEvent): void => {

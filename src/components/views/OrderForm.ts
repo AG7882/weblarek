@@ -1,6 +1,6 @@
 import { BaseForm } from "./BaseForm.ts";
 import { IEvents } from "../base/Events.ts";
-import { TPayment, IOrderFormData } from "../../types/index.ts";
+import { IOrderFormData, TPayment } from "../../types/index.ts";
 import { ensureElement } from "../../utils/utils.ts";
 
 export class OrderForm extends BaseForm<IOrderFormData> {
@@ -31,6 +31,10 @@ export class OrderForm extends BaseForm<IOrderFormData> {
     this.cashButton.addEventListener("click", () => {
       this.onInputChange("payment", "cash");
     });
+  }
+
+  protected isFieldName(name: string): name is keyof IOrderFormData {
+    return name === "address";
   }
 
   set payment(value: TPayment) {

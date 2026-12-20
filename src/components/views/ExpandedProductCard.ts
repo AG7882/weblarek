@@ -1,7 +1,8 @@
 import { BaseProductCard } from "./BaseProductCard.ts";
 import { ensureElement } from "../../utils/utils.ts";
 import { categoryMap, CDN_URL } from "../../utils/constants.ts";
-import { ICardActions, IPreviewCardData } from "../../types/index.ts";
+import { IPreviewCardData } from "../../types/index.ts";
+import { IEvents } from "../base/Events.ts";
 
 export class ExpandedProductCard extends BaseProductCard<IPreviewCardData> {
   protected categoryElement: HTMLElement;
@@ -9,7 +10,10 @@ export class ExpandedProductCard extends BaseProductCard<IPreviewCardData> {
   protected descriptionElement: HTMLElement;
   protected buttonElement: HTMLButtonElement;
 
-  constructor(container: HTMLElement, actions?: ICardActions) {
+  constructor(
+    protected events: IEvents,
+    container: HTMLElement,
+  ) {
     super(container);
 
     this.categoryElement = ensureElement<HTMLElement>(
@@ -29,18 +33,26 @@ export class ExpandedProductCard extends BaseProductCard<IPreviewCardData> {
       this.container,
     );
 
-    if (actions?.onClick) {
+    this.buttonElement.addEventListener("click", () => {
+      this.events.emit("card:action");
+    });
+    /*if (actions?.onClick) {
       this.buttonElement.addEventListener("click", actions.onClick);
-    }
+    }*/
   }
 
   set category(value: string) {
     this.categoryElement.textContent = value;
     this.categoryElement.className = "card__category";
-    const modifier = categoryMap[value as keyof typeof categoryMap];
+    const modifier = Object.prototype.hasOwnProperty.call(categoryMap, value)
+      ? categoryMap[value as keyof typeof categoryMap]
+      : categoryMap["другое"];
+
+    this.categoryElement.classList.add(modifier);
+    /* const modifier = categoryMap[value as keyof typeof categoryMap];
     if (modifier) {
       this.categoryElement.classList.add(modifier);
-    }
+    }*/
   }
 
   set image(value: string) {

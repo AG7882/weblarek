@@ -40,7 +40,7 @@ const successTemplate = ensureElement<HTMLTemplateElement>("#success");
 
 const header = new Header(events, ensureElement<HTMLElement>(".header"));
 const gallery = new Gallery(ensureElement<HTMLElement>(".gallery"));
-const modal = new Modal(events, ensureElement<HTMLElement>("#modal-container"));
+const modal = new Modal(ensureElement<HTMLElement>("#modal-container"));
 
 const basketView = new CartView(
   events,
@@ -57,6 +57,10 @@ const contactsForm = new ContactsForm(
 const orderSuccess = new OrderSuccess(
   events,
   cloneTemplate<HTMLElement>(successTemplate),
+);
+const previewCard = new ExpandedProductCard(
+  events,
+  cloneTemplate<HTMLElement>(cardPreviewTemplate),
 );
 
 events.on("catalog:changed", () => {
@@ -79,19 +83,25 @@ events.on("catalog:changed", () => {
   gallery.render({ catalog: cards });
 });
 
+events.on("card:action", () => {
+  const product = catalogModel.getSelectedProduct();
+  if (!product) return;
+
+  if (cartModel.hasItem(product.id)) {
+    cartModel.removeItem(product);
+  } else {
+    cartModel.addItem(product);
+  }
+
+  modal.close();
+});
+
 events.on("product:selected", () => {
   const product = catalogModel.getSelectedProduct();
   if (!product) return;
 
   const isInCart = cartModel.hasItem(product.id);
   const isAvailable = product.price !== null;
-
-  const previewCard = new ExpandedProductCard(
-    cloneTemplate<HTMLElement>(cardPreviewTemplate),
-    {
-      onClick: () => events.emit("card:toggle", { id: product.id }),
-    },
-  );
 
   modal.render({
     content: previewCard.render({
